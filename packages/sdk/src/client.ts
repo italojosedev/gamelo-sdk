@@ -11,6 +11,7 @@ import type {
   GameManifest,
   LiveEvents,
   Mode,
+  PixEvent,
   PhaseChange,
   PointsTarget,
   PointsUpdate,
@@ -99,6 +100,8 @@ export class Live {
   readonly test: {
     chat(text: string, opts?: Omit<TestEvent, 'kind' | 'text'>): Promise<void>;
     gift(name: string, opts?: Omit<TestEvent, 'kind' | 'gift'>): Promise<void>;
+    /** Pix de teste: valor em reais e mensagem opcional. */
+    pix(amount: number, message?: string, opts?: Pick<TestEvent, 'user'>): Promise<void>;
     like(count?: number, opts?: Omit<TestEvent, 'kind' | 'count'>): Promise<void>;
     follow(opts?: Omit<TestEvent, 'kind'>): Promise<void>;
     share(opts?: Omit<TestEvent, 'kind'>): Promise<void>;
@@ -131,6 +134,7 @@ export class Live {
     this.test = {
       chat: (text, o) => send({ ...o, kind: 'chat', text }),
       gift: (gift, o) => send({ ...o, kind: 'gift', gift }),
+      pix: (amount, message, o) => send({ ...o, kind: 'gift', platform: 'pix', amount, ...(message ? { text: message } : {}) }),
       like: (count = 1, o) => send({ ...o, kind: 'like', count }),
       follow: (o) => send({ ...o, kind: 'follow' }),
       share: (o) => send({ ...o, kind: 'share' }),
@@ -412,6 +416,7 @@ export class Live {
         if (!ev) break;
         this.emit('audience', ev);
         this.emit(ev.kind, ev as never);
+        if (ev.kind === 'gift' && ev.platform === 'pix' && ev.pix) this.emit('pix', ev as PixEvent);
         break;
       }
       case 'action': {
@@ -456,7 +461,8 @@ export function toAudience(p: any): AudienceEvent | null {
     case 'gift': {
       const coins = Number(p.coins ?? 0);
       const count = Number(p.count ?? 1);
-      return { ...base, kind: 'gift', giftId: String(p.giftId ?? p.giftName ?? ''), giftName: String(p.giftName ?? ''), coins, count, total: coins * count };
+      const pix = p.pix && typeof p.pix === 'object' ? { amount: Number(p.pix.amount ?? 0), message: String(p.pix.message ?? '') } : undefined;
+      return { ...base, kind: 'gift', giftId: String(p.giftId ?? p.giftName ?? ''), giftName: String(p.giftName ?? ''), coins, count, total: coins * count, ...(pix ? { pix } : {}) };
     }
     case 'like':
       return { ...base, kind: 'like', count: Number(p.count ?? 1) };

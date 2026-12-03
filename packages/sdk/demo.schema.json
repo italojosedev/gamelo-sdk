@@ -71,12 +71,20 @@
               "tiktok",
               "twitch",
               "youtube",
-              "kick"
-            ]
+              "kick",
+              "instagram",
+              "pix"
+            ],
+            "description": "pix = um Pix (kind gift, amount em reais, text como mensagem)."
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "description": "Pix: valor em reais (ex.: 5 ou 12.5)."
           },
           "text": {
             "type": "string",
-            "description": "chat: obrigatório."
+            "description": "chat: obrigatório. Pix: a mensagem."
           },
           "gift": {
             "type": "string",
@@ -110,16 +118,38 @@
           {
             "if": {
               "properties": {
+                "platform": {
+                  "const": "pix"
+                }
+              },
+              "required": [
+                "platform"
+              ]
+            },
+            "then": {
+              "required": [
+                "amount"
+              ],
+              "properties": {
                 "kind": {
                   "const": "gift"
                 }
               }
             },
-            "then": {
-              "required": [
-                "gift",
-                "coins"
-              ]
+            "else": {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "gift"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "gift",
+                  "coins"
+                ]
+              }
             }
           }
         ]

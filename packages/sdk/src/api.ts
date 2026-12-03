@@ -23,7 +23,10 @@ export interface TestEvent {
   coins?: number;
   count?: number;
   user?: string;
-  platform?: 'tiktok' | 'twitch' | 'youtube' | 'kick' | 'instagram' | 'web';
+  /** "pix" = Pix de teste: `amount` em reais e `text` como mensagem. */
+  platform?: 'tiktok' | 'twitch' | 'youtube' | 'kick' | 'instagram' | 'pix' | 'web';
+  /** Pix de teste: valor em reais. */
+  amount?: number;
 }
 
 export interface ApiOptions {

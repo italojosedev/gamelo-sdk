@@ -48,6 +48,7 @@ await live.start();
 - `gift.count` é o incremento deste evento (combos já tratados), não o total da sequência.
 - O mesmo comentário chega como `chat` e como ação: não aplique a regra nos dois.
 - No Instagram só chega `chat` (sem presentes); o jogo tem que andar só com comentários.
+- Pix chega como presente "Pix" (`platform: 'pix'`, `count` 1) com `pix.amount` em centavos de real e `pix.message`; regra `{ "on": "gift", "gift": "Pix", "action": "..." }` e o valor em `a.event.pix`. `live.on('pix')` só para efeitos. No demo.json: `{ "at": 4, "kind": "gift", "platform": "pix", "user": "ana", "amount": 5, "text": "feliz natal" }`; teste: `live.test.pix(5, 'oi')`. Nunca prometa prêmio em dinheiro por Pix.
 - `like`, `share`, `join` só no TikTok. Twitch/YouTube/Kick mandam apoio pago como `gift` ("Bits", "Sub", "Super Chat", "Membro", Kicks) na escala de moedas do TikTok.
 - Nunca coloque token no código que vai para o build (teste só com `import.meta.env.DEV`; o de publicação é `GAMELO_PUBLISH_TOKEN`, sem `VITE_`). Nunca dê valor em dinheiro a presentes.
 - Não existe modo sem servidor: o SDK não traz o motor. Para chamar a API (sala de teste, pontos, versões) use `createLive`, `createRemote` ou `createApi`, nunca `fetch` na mão.

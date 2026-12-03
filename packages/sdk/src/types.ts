@@ -2,8 +2,8 @@
 // A explicação completa, com o que cada plataforma manda, está em EVENTS.md.
 
 /** De onde veio o evento. `sim` é o público simulado (desenvolvimento e testes). */
-/** web: controle remoto pelo celular do espectador (QR code na tela). */
-export type Platform = 'tiktok' | 'twitch' | 'youtube' | 'kick' | 'instagram' | 'web' | 'sim';
+/** web: controle remoto pelo celular do espectador (QR code na tela). pix: Pix pela página de Pix do streamer na Gamelo. */
+export type Platform = 'tiktok' | 'twitch' | 'youtube' | 'kick' | 'instagram' | 'pix' | 'web' | 'sim';
 
 /** Quem fez algo na live. */
 export interface Viewer {
@@ -48,7 +48,20 @@ export interface GiftEvent extends BaseEvent {
   count: number;
   /** coins × count. */
   total: number;
+  /** Só no Pix (`platform: 'pix'`, `giftName` "Pix"): valor em centavos de real e a mensagem de quem mandou. */
+  pix?: PixInfo;
 }
+
+/** O que veio no Pix. */
+export interface PixInfo {
+  /** Valor pago em centavos de real (R$ 5,00 = 500). */
+  amount: number;
+  /** Mensagem de quem mandou (até 120 caracteres, pode ser vazia). */
+  message: string;
+}
+
+/** Um Pix: presente "Pix" da plataforma `pix`, sempre com `pix`. */
+export type PixEvent = GiftEvent & { platform: 'pix'; pix: PixInfo };
 
 /** Curtidas (o TikTok manda em lotes). */
 export interface LikeEvent extends BaseEvent {
@@ -183,9 +196,12 @@ export interface DemoEvent {
   kind: AudienceKind;
   /** @ de quem fez (um dos `viewers` ou qualquer nome). Sem ele, os viewers se revezam. */
   user?: string;
-  platform?: 'tiktok' | 'twitch' | 'youtube' | 'kick' | 'instagram';
-  /** chat: o comentário. */
+  /** "pix" = um Pix (use `kind: "gift"`, `amount` em reais e `text` como mensagem). */
+  platform?: 'tiktok' | 'twitch' | 'youtube' | 'kick' | 'instagram' | 'pix';
+  /** chat: o comentário. Pix: a mensagem. */
   text?: string;
+  /** Pix: valor em reais (ex.: 5 ou 12.5). */
+  amount?: number;
   /** gift: nome do presente. */
   gift?: string;
   /** gift: valor de 1 unidade em moedas. */
@@ -329,6 +345,8 @@ export interface LiveEvents {
   status: Status;
   chat: ChatEvent;
   gift: GiftEvent;
+  /** Um Pix (também chega como `gift` e `audience`). */
+  pix: PixEvent;
   like: LikeEvent;
   follow: FollowEvent;
   share: ShareEvent;

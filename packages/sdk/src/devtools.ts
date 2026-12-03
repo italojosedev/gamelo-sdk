@@ -40,7 +40,7 @@ export function mountDevtools(live: Live): void {
   // Presentes com regra própria, os do demo.json e, para faixas sem presente conhecido, um presente com o valor da faixa.
   const demo = live.demo;
   const simGifts = [
-    ...(demo?.events ?? []).filter((e) => e.kind === 'gift' && e.gift).map((e) => ({ name: e.gift!, coins: e.coins ?? 1 })),
+    ...(demo?.events ?? []).filter((e) => e.kind === 'gift' && e.gift && e.platform !== 'pix').map((e) => ({ name: e.gift!, coins: e.coins ?? 1 })),
     ...(demo?.random?.gifts ?? []),
   ];
   const gifts: { name: string; coins: number }[] = [];
@@ -88,6 +88,7 @@ export function mountDevtools(live: Live): void {
   }
   for (const text of [...new Set(chats)]) add('chat', `💬 ${text}`, () => live.test.chat(text, { user: user() }));
   for (const g of gifts) add('gift', `🎁 ${g.name} (${g.coins})`, () => live.test.gift(g.name, { coins: g.coins, user: user() }));
+  add('gift', '💸 Pix R$ 5', () => live.test.pix(5, 'mandei um Pix!', { user: user() }));
   add('misc', '❤️ 10 curtidas', () => live.test.like(10, { user: user() }));
   add('misc', '➕ seguir', () => live.test.follow({ user: user() }));
   add('misc', '↗ compartilhar', () => live.test.share({ user: user() }));
