@@ -2,7 +2,7 @@
 // A explicação completa, com o que cada plataforma manda, está em EVENTS.md.
 
 /** De onde veio o evento. `sim` é o público simulado (desenvolvimento e testes). */
-/** web: controle remoto pelo celular do espectador (QR code na tela). pix: Pix pela página de Pix do streamer na Gamelo. */
+/** web: controle remoto pelo celular do espectador (QR code na tela). pix: Pix que o streamer recebeu (LivePix conectado no perfil). */
 export type Platform = 'tiktok' | 'twitch' | 'youtube' | 'kick' | 'instagram' | 'pix' | 'web' | 'sim';
 
 /** Quem fez algo na live. */

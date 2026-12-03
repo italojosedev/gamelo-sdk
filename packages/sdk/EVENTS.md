@@ -17,7 +17,7 @@ Todos têm a mesma base:
 | --- | --- | --- |
 | `kind` | `chat` \| `gift` \| `like` \| `follow` \| `share` \| `join` | Tipo do evento. |
 | `id` | string | Único. Duplicados já foram removidos. |
-| `platform` | `tiktok` \| `twitch` \| `youtube` \| `kick` \| `instagram` \| `pix` \| `web` \| `sim` | De onde veio. `pix` = Pix pela página de Pix do streamer na Gamelo. `web` = controle remoto pelo celular (QR code). `sim` = público simulado ou botão de teste. |
+| `platform` | `tiktok` \| `twitch` \| `youtube` \| `kick` \| `instagram` \| `pix` \| `web` \| `sim` | De onde veio. `pix` = Pix que o streamer recebeu (hoje pelo LivePix conectado no perfil). `web` = controle remoto pelo celular (QR code). `sim` = público simulado ou botão de teste. |
 | `viewer.id` | string | Id estável da pessoa na plataforma (Twitch `tw:`, YouTube `yt:`, Kick `kk:`, Instagram `ig:`). Use como chave de jogador. |
 | `viewer.handle` | string | O @ sem "@". Para mostrar na tela. |
 | `viewer.nickname` | string | Nome de exibição. |
@@ -41,7 +41,7 @@ Todas as plataformas usam a escala de moedas do TikTok: **1 moeda ≈ US$ 0,01**
 
 ### Pix
 
-Quem assiste pode mandar um Pix pela página de Pix do streamer na Gamelo. Cada Pix chega como **presente**, então toda regra `"on": "gift"` (inclusive as faixas `minCoins`) e a pontuação por presente já valem para ele:
+Quando o streamer conecta o LivePix no perfil da Gamelo, cada Pix que ele recebe chega ao jogo, em qualquer live. Cada Pix chega como **presente**, então toda regra `"on": "gift"` (inclusive as faixas `minCoins`) e a pontuação por presente já valem para ele:
 
 | Campo | Valor |
 | --- | --- |
@@ -51,11 +51,11 @@ Quem assiste pode mandar um Pix pela página de Pix do streamer na Gamelo. Cada 
 | `coins` | o valor convertido para a escala de moedas (R$ 1 ≈ 18 moedas) |
 | `pix.amount` | valor pago em **centavos de real** (R$ 5,00 = `500`) |
 | `pix.message` | mensagem de quem mandou (até 120 caracteres, pode ser vazia) |
-| `viewer.handle` | o nome que a pessoa escreveu na página |
+| `viewer.handle` | o nome que a pessoa escreveu no Pix (até 32 caracteres) |
 
 `live.on('pix', e => …)` recebe só os Pix, já com `e.pix`. Para uma mecânica feita para Pix (ex.: cada Pix põe um enfeite com o nome de quem mandou), use uma regra `{ "on": "gift", "gift": "Pix", "action": "enfeite" }` e `live.onAction('enfeite')`; o valor e a mensagem estão em `a.event.pix`. Mostre o nome e a mensagem; nunca prometa prêmio em dinheiro por Pix.
 
-A página de Pix do streamer ainda está chegando na Gamelo. Até lá o Pix aparece na sala de teste (botão 💸 do painel de teste, `live.test.pix(5, 'mensagem')`) e no demo.json, para o jogo já ficar pronto.
+No desenvolvimento, o Pix aparece na sala de teste (botão 💸 do painel de teste, `live.test.pix(5, 'mensagem')`) e no demo.json.
 
 ### Combos do TikTok
 
@@ -72,7 +72,7 @@ O TikTok reenvia o mesmo presente com a contagem acumulada enquanto a pessoa seg
 | `share` | sim | — | — | — | — |
 | `join` | sim | — | — | — | — |
 
-Na Twitch, no YouTube e na Kick o `giftId` é igual ao `giftName` (exceto Kicks, que trazem o tipo). Um jogo que depende de `like`, `share` ou `join` precisa de outra forma de jogar nas outras plataformas: prefira mecânicas de `chat` e `gift`. No Instagram só chega `chat` (a API da Meta não entrega presentes nem selos): um jogo que só anda com `gift` não funciona lá. O Pix (`platform: 'pix'`) vale em qualquer live, porque vem da página de Pix da Gamelo e não da plataforma.
+Na Twitch, no YouTube e na Kick o `giftId` é igual ao `giftName` (exceto Kicks, que trazem o tipo). Um jogo que depende de `like`, `share` ou `join` precisa de outra forma de jogar nas outras plataformas: prefira mecânicas de `chat` e `gift`. No Instagram só chega `chat` (a API da Meta não entrega presentes nem selos): um jogo que só anda com `gift` não funciona lá. O Pix (`platform: 'pix'`) vale em qualquer live, porque vem do LivePix do streamer e não da plataforma.
 
 ## Ações (regras do game.json)
 
