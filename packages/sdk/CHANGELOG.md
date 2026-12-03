@@ -2,6 +2,12 @@
 
 Todas as mudanças do `@gamelo/sdk`. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.6.0] - 2026-12-03
+
+### Adicionado
+
+- Pix: plataforma `pix`. Cada Pix chega como presente "Pix" (`giftId` `pix`, `count` 1, `coins` = valor convertido, R$ 1 ≈ 18 moedas) com `pix: { amount, message }` (centavos de real e mensagem). Regras `"on": "gift"` e pontos por presente já valem para o Pix. Novo evento `live.on('pix')` (tipo `PixEvent`), `live.test.pix(reais, mensagem?)`, botão 💸 no painel de teste e Pix no demo.json (`{ "kind": "gift", "platform": "pix", "amount": 5, "text": "..." }`, também no `demo.schema.json`). Os testes da API aceitam `platform: 'pix'` e `amount`. Precisa da API com o Pix no motor (live-engine #93). Na live, os Pix vêm do LivePix que o streamer conecta no perfil (live-engine #93).
+
 ## [0.5.0] - 2026-11-03
 
 ### Adicionado

@@ -200,6 +200,26 @@ describe('protocolo da sala', () => {
   });
 });
 
+describe('Pix', () => {
+  it('chega como gift, audience e pix, com valor em centavos e mensagem', () => {
+    live = createLive({ mode: 'room', room: 'abc' });
+    const gifts: string[] = [];
+    const pix: string[] = [];
+    live.on('gift', (e) => gifts.push(`${e.giftName}:${e.total}`));
+    live.on('pix', (e) => pix.push(`${e.viewer.handle}:${e.pix.amount}:${e.pix.message}`));
+    const viewer = { id: 'pix:ana', handle: 'ana', nickname: 'Ana' };
+    live.receive({
+      t: 'events',
+      events: [
+        { seq: 1, at: 0, type: 'audience', payload: { id: 'p', kind: 'gift', platform: 'pix', at: 0, viewer, giftId: 'pix', giftName: 'Pix', coins: 90, count: 1, pix: { amount: 500, message: 'feliz natal' } } },
+        { seq: 2, at: 0, type: 'audience', payload: { id: 'r', kind: 'gift', platform: 'tiktok', at: 0, viewer, giftId: '5655', giftName: 'Rose', coins: 1, count: 1 } },
+      ],
+    });
+    expect(gifts).toEqual(['Pix:90', 'Rose:1']);
+    expect(pix).toEqual(['ana:500:feliz natal']);
+  });
+});
+
 describe('botões do streamer (controls)', () => {
   it('chegam em live.on("control") e em live.onControl(id), com o texto do campo', () => {
     live = createLive({ manifest, demo, mode: 'room', room: 'sala' });

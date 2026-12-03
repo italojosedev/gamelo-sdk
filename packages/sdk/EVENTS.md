@@ -17,7 +17,7 @@ Todos têm a mesma base:
 | --- | --- | --- |
 | `kind` | `chat` \| `gift` \| `like` \| `follow` \| `share` \| `join` | Tipo do evento. |
 | `id` | string | Único. Duplicados já foram removidos. |
-| `platform` | `tiktok` \| `twitch` \| `youtube` \| `kick` \| `instagram` \| `web` \| `sim` | De onde veio. `web` = controle remoto pelo celular (QR code). `sim` = público simulado ou botão de teste. |
+| `platform` | `tiktok` \| `twitch` \| `youtube` \| `kick` \| `instagram` \| `pix` \| `web` \| `sim` | De onde veio. `pix` = Pix que o streamer recebeu (hoje pelo LivePix conectado no perfil). `web` = controle remoto pelo celular (QR code). `sim` = público simulado ou botão de teste. |
 | `viewer.id` | string | Id estável da pessoa na plataforma (Twitch `tw:`, YouTube `yt:`, Kick `kk:`, Instagram `ig:`). Use como chave de jogador. |
 | `viewer.handle` | string | O @ sem "@". Para mostrar na tela. |
 | `viewer.nickname` | string | Nome de exibição. |
@@ -27,7 +27,7 @@ Todos têm a mesma base:
 | `kind` | Campos próprios | Ouça com |
 | --- | --- | --- |
 | `chat` | `text`: o comentário (emotes da Kick já viram o nome) | `live.on('chat')` |
-| `gift` | `giftId`, `giftName`, `coins` (valor de 1 unidade), `count` (unidades neste evento), `total` (`coins × count`) | `live.on('gift')` |
+| `gift` | `giftId`, `giftName`, `coins` (valor de 1 unidade), `count` (unidades neste evento), `total` (`coins × count`); no Pix, também `pix` | `live.on('gift')` (Pix também em `live.on('pix')`) |
 | `like` | `count`: curtidas neste lote | `live.on('like')` |
 | `follow` | — | `live.on('follow')` |
 | `share` | — | `live.on('share')` |
@@ -38,6 +38,24 @@ Todos têm a mesma base:
 ### Moedas
 
 Todas as plataformas usam a escala de moedas do TikTok: **1 moeda ≈ US$ 0,01**. Assim uma faixa `"minCoins": 100` vale para um presente de 100 moedas do TikTok, 100 bits da Twitch ou um Super Chat de US$ 1.
+
+### Pix
+
+Quando o streamer conecta o LivePix no perfil da Gamelo, cada Pix que ele recebe chega ao jogo, em qualquer live. Cada Pix chega como **presente**, então toda regra `"on": "gift"` (inclusive as faixas `minCoins`) e a pontuação por presente já valem para ele:
+
+| Campo | Valor |
+| --- | --- |
+| `platform` | `pix` |
+| `giftId` / `giftName` | `pix` / `Pix` |
+| `count` | sempre 1 |
+| `coins` | o valor convertido para a escala de moedas (R$ 1 ≈ 18 moedas) |
+| `pix.amount` | valor pago em **centavos de real** (R$ 5,00 = `500`) |
+| `pix.message` | mensagem de quem mandou (até 120 caracteres, pode ser vazia) |
+| `viewer.handle` | o nome que a pessoa escreveu no Pix (até 32 caracteres) |
+
+`live.on('pix', e => …)` recebe só os Pix, já com `e.pix`. Para uma mecânica feita para Pix (ex.: cada Pix põe um enfeite com o nome de quem mandou), use uma regra `{ "on": "gift", "gift": "Pix", "action": "enfeite" }` e `live.onAction('enfeite')`; o valor e a mensagem estão em `a.event.pix`. Mostre o nome e a mensagem; nunca prometa prêmio em dinheiro por Pix.
+
+No desenvolvimento, o Pix aparece na sala de teste (botão 💸 do painel de teste, `live.test.pix(5, 'mensagem')`) e no demo.json.
 
 ### Combos do TikTok
 
@@ -54,7 +72,7 @@ O TikTok reenvia o mesmo presente com a contagem acumulada enquanto a pessoa seg
 | `share` | sim | — | — | — | — |
 | `join` | sim | — | — | — | — |
 
-Na Twitch, no YouTube e na Kick o `giftId` é igual ao `giftName` (exceto Kicks, que trazem o tipo). Um jogo que depende de `like`, `share` ou `join` precisa de outra forma de jogar nas outras plataformas: prefira mecânicas de `chat` e `gift`. No Instagram só chega `chat` (a API da Meta não entrega presentes nem selos): um jogo que só anda com `gift` não funciona lá.
+Na Twitch, no YouTube e na Kick o `giftId` é igual ao `giftName` (exceto Kicks, que trazem o tipo). Um jogo que depende de `like`, `share` ou `join` precisa de outra forma de jogar nas outras plataformas: prefira mecânicas de `chat` e `gift`. No Instagram só chega `chat` (a API da Meta não entrega presentes nem selos): um jogo que só anda com `gift` não funciona lá. O Pix (`platform: 'pix'`) vale em qualquer live, porque vem do LivePix do streamer e não da plataforma.
 
 ## Ações (regras do game.json)
 
@@ -244,7 +262,7 @@ Todo zip de jogo precisa de um `demo.json` na raiz, ao lado do `game.json`. É o
 
 | Campo | O que é |
 | --- | --- |
-| `events` | **Obrigatório**, pelo menos 1 (até 2000). Cada um: `at` (segundos desde o começo do loop), `kind` e os campos do tipo: `text` no chat; `gift` e `coins` (valor de 1 unidade) no presente; `count` opcional no presente e na curtida; `user` (o @, sem ele os `viewers` se revezam) e `platform` opcionais. |
+| `events` | **Obrigatório**, pelo menos 1 (até 2000). Cada um: `at` (segundos desde o começo do loop), `kind` e os campos do tipo: `text` no chat; `gift` e `coins` (valor de 1 unidade) no presente; `count` opcional no presente e na curtida; `user` (o @, sem ele os `viewers` se revezam) e `platform` opcionais. Pix: `{ "kind": "gift", "platform": "pix", "amount": 5, "text": "mensagem" }` (`amount` em reais, sem `gift` e `coins`). |
 | `viewers` | Espectadores de mentira (`handle`, `nickname`, `avatarUrl`). |
 | `loopSec` | Duração do loop. Padrão: o último evento + 5 s. |
 | `random` | Opcional: público aleatório por cima da linha do tempo (`chatPerSec`, `likesPerSec`, `giftsPerSec` até 50; `messages`; `gifts` com `name`, `coins`, `weight`). |
@@ -271,7 +289,7 @@ O jogo pode mandar `{ "t": "end", "result": { "winner" } }`, `{ "t": "save", "da
 | --- | --- | --- |
 | `GET /sdk/game` | qualquer um | `{ slug, name, status, currentVersion, token: "test" \| "publish", engine }` |
 | `POST /sdk/dev-rooms` | teste | Corpo `{ manifest, demo, audience: "sim" \| "none" }`. Abre (ou reabre) a sala de teste do jogo: `{ room, engine, game }`. Conecte em `/ws?room=<room>`. |
-| `POST /sdk/dev-rooms/<room>/test` | teste | Evento falso: `{ kind, text?, gift?, coins?, count?, user?, platform? }`. |
+| `POST /sdk/dev-rooms/<room>/test` | teste | Evento falso: `{ kind, text?, gift?, coins?, count?, user?, platform?, amount? }` (Pix: `platform: "pix"`, `amount` em reais, `text` = mensagem). |
 | `POST /sdk/dev-rooms/<room>/control` | teste | Botão do streamer: `{ id, value? }` (o `id` de um dos `controls` do game.json). |
 | `GET` / `POST /sdk/dev-room/remote` | teste | Fase e `shared` da sala de teste / toque da página de controle no teste (corpo igual ao `POST /remote/<chave>/send`). |
 | `POST /sdk/builds` | publicação | `multipart/form-data` com `bundle` (o zip) e `notes`: envia uma versão. |

@@ -76,6 +76,7 @@ Ou `npm run pack` e envie o `game.zip` em **Versões (builds)** no painel. O zip
 | `live.save(dados)` | Guarda um estado pequeno para recarregar o overlay sem perder o jogo. |
 | `live.avatar(url)` | Foto de perfil pelo proxy da Gamelo. |
 | `live.test.chat/gift/like/follow/share/join` | Eventos falsos (sala de teste). |
+| `live.test.pix(reais, mensagem?)` | Pix falso (sala de teste). Pix chega em `live.on('pix')` e como presente "Pix". |
 | `live.test.control(id, texto?)` | Aperta um botão do streamer (sala de teste). |
 | `live.addPoints` / `live.viewerPoints` / `live.ranking` | Pontos dos espectadores (na sala de teste ficam na memória da API). |
 | `createRemote(options)` | Página de controle remoto (QR code). |
