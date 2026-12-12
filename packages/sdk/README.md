@@ -39,6 +39,21 @@ O SDK não traz o motor da Gamelo: o jogo sempre conecta numa sala no servidor.
 
 O modo é escolhido sozinho (`?room=` na URL → room; senão test). A API padrão é `https://api.gamelo.com.br`; para outro ambiente passe `engine` (ou `VITE_GAMELO_API` no exemplo).
 
+## Modo Tela (sala de espera)
+
+Um jogo pode rodar **sem live**: numa TV ou monitor de sala de espera, fila ou evento. Quem está no lugar lê o QR code e joga pelo celular, sem chat, presentes nem streamer. No painel, o dono da sala aperta **Jogar** e o jogo abre numa página própria da Gamelo (`gamelo.com.br/tela/<chave>`) em tela cheia, com a tela sempre acesa.
+
+```json
+"mode": "screen",
+"aspect": "16:9",
+"remote": { "page": "controle.html", "qr": false, "label": "Jogue enquanto espera" }
+```
+
+- `remote` é obrigatório (o envio é recusado sem ele). O controle fica sempre ligado e o QR sempre na tela; o dono só troca o texto do QR.
+- A sala nunca liga em live: comentários e presentes só chegam na prévia e na demonstração da loja (demo.json). Comandos do jogo (`controls`), ajustes e pontos continuam valendo.
+- Na página de controle, `remote.state.screen` é `true` e `remote.state.streamer` é o nome do lugar: troque textos como "na live".
+- Pense a tela para ser vista de longe e para ficar ligada o dia inteiro: QR grande, letras grandes, algo se mexendo sem ninguém jogando e estado guardado com `live.save`.
+
 ## Tokens do jogo
 
 Cada jogo criado no painel do publisher ganha dois tokens, na página do jogo, em **Tokens do SDK**:

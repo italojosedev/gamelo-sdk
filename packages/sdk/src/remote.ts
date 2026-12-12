@@ -24,8 +24,10 @@ export interface RemoteState {
   mode: RemoteMode;
   /** Nome do jogo. */
   game: string;
-  /** Nome do streamer ("teste" na sala de teste). */
+  /** Nome do streamer ("teste" na sala de teste); no Modo Tela, o nome do lugar. */
   streamer: string;
+  /** Jogo do Modo Tela (`"mode": "screen"`): roda numa TV, sem live. Use para trocar textos como "na live". */
+  screen: boolean;
   /** false: o streamer desligou o controle (ou o jogo não tem). */
   on: boolean;
   /** Fase da partida: lobby, countdown, playing, result; null com o jogo fechado. */
@@ -96,7 +98,7 @@ export class Remote {
     this.params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
     const mode = opts.mode && opts.mode !== 'auto' ? opts.mode : this.params.get('remote') ? 'room' : 'test';
     this.device = deviceId();
-    this.state = { mode, game: '', streamer: '', on: true, phase: null, nick: storage.get(NICK_KEY) ?? '', shared: null, error: '' };
+    this.state = { mode, game: '', streamer: '', screen: false, on: true, phase: null, nick: storage.get(NICK_KEY) ?? '', shared: null, error: '' };
   }
 
   /** Ouve as mudanças de estado (fase, estado do jogo, ligado/desligado, apelido, erro). Devolve a função para parar de ouvir. */
@@ -142,7 +144,7 @@ export class Remote {
       const res = await fetch(this.url('info'), { headers: this.headers() });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return this.set({ error: data.message ?? `erro ${res.status}`, on: res.status === 404 ? false : this.state.on });
-      this.set({ game: data.game ?? '', streamer: data.streamer ?? '', on: !!data.on, phase: data.phase ?? null, shared: data.shared ?? null, error: '' });
+      this.set({ game: data.game ?? '', streamer: data.streamer ?? '', screen: data.screen === true, on: !!data.on, phase: data.phase ?? null, shared: data.shared ?? null, error: '' });
     } catch {
       this.set({ error: 'Sem conexão. Tentando de novo…' });
     }

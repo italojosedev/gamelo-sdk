@@ -2,6 +2,12 @@
 
 Todas as mudanças do `@gamelo/sdk`. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.7.0] - 2026-12-12
+
+### Adicionado
+
+- Modo Tela: `"mode": "screen"` no `game.json` (e no `game.schema.json`) marca um jogo para TV de sala de espera, fila ou evento, sem live, chat nem presentes. O dono da sala aperta **Jogar** no painel e o jogo abre em tela cheia numa página da Gamelo; todo mundo joga pelo controle remoto, que fica sempre ligado (`remote` passa a ser obrigatório nesse modo). Na página de controle, `remote.state.screen` diz se o jogo é do Modo Tela. Precisa da API com o Modo Tela no live-engine.
+
 ## [0.6.0] - 2026-12-03
 
 ### Adicionado

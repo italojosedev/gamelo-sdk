@@ -194,9 +194,25 @@ Na página de controle, `createRemote()`:
 | `remote.chat(texto)` | Comentário normal (platform `web`): passa pelas regras e pela pontuação. Só aceita texto que casa com uma regra de comentário. |
 | `remote.like()` | Curtida normal (platform `web`). |
 
-`remote.state` traz `game`, `streamer`, `on` (o streamer ligou), `phase` (null com o jogo fechado), `shared`, `nick` e `error`; `remote.onChange(fn)` avisa quando muda.
+`remote.state` traz `game`, `streamer`, `screen` (jogo do Modo Tela), `on` (o streamer ligou), `phase` (null com o jogo fechado), `shared`, `nick` e `error`; `remote.onChange(fn)` avisa quando muda.
 
 Do jogo para os celulares: `live.shareRemote(dados)` guarda na sala um estado pequeno (JSON de até 2 KB; vale o último, `null` limpa) que as páginas de controle leem em `remote.state.shared` junto com a fase, a cada `pollMs` (padrão 3 s, mínimo 1 s). Serve para a página mostrar o que importa do jogo, por exemplo as letras já testadas para pintar o teclado. O SDK só manda quando muda e manda de novo quando a sala reconecta. Limite por aparelho: 1 toque a cada 100 ms e 50 a cada 10 s. Presentes não passam pelo controle.
+
+
+### Modo Tela (sala de espera)
+
+Um jogo pode rodar **sem live**: numa TV ou monitor de sala de espera, fila ou evento. Quem está no lugar lê o QR code e joga pelo celular, sem chat, presentes nem streamer. No painel, o dono da sala aperta **Jogar** e o jogo abre numa página própria da Gamelo (`gamelo.com.br/tela/<chave>`) em tela cheia, com a tela sempre acesa.
+
+```json
+"mode": "screen",
+"aspect": "16:9",
+"remote": { "page": "controle.html", "qr": false, "label": "Jogue enquanto espera" }
+```
+
+- `remote` é obrigatório (o envio é recusado sem ele). O controle fica sempre ligado e o QR sempre na tela; o dono só troca o texto do QR.
+- A sala nunca liga em live: comentários e presentes só chegam na prévia e na demonstração da loja (demo.json). Comandos do jogo (`controls`), ajustes e pontos continuam valendo.
+- Na página de controle, `remote.state.screen` é `true` e `remote.state.streamer` é o nome do lugar: troque textos como "na live".
+- Pense a tela para ser vista de longe e para ficar ligada o dia inteiro: QR grande, letras grandes, algo se mexendo sem ninguém jogando e estado guardado com `live.save`.
 
 ## Controle ao vivo do jogo (botões do streamer)
 

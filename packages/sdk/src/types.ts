@@ -148,6 +148,13 @@ export interface GameManifest {
   id?: string;
   name?: string;
   aspect?: '9:16' | '16:9';
+  /**
+   * Onde o jogo roda. `live` (padrão): overlay por cima da live. `screen`
+   * (Modo Tela): jogo numa TV ou monitor (sala de espera, fila, evento), sem
+   * live, chat nem presentes; todo mundo joga pelo controle remoto, então
+   * `remote` é obrigatório.
+   */
+  mode?: 'live' | 'screen';
   round?: { lobbySec?: number; countdownSec?: number; durationSec?: number; resultSec?: number };
   interactions?: InteractionRule[];
   settings?: Record<string, unknown>;
