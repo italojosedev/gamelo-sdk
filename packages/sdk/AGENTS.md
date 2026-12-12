@@ -48,3 +48,7 @@ Comando que só o streamer pode dar (abrir votação, revelar, mandar aviso) vai
 ## Controle remoto (opcional)
 
 Só existe se o `game.json` tiver `"remote": { "page": "controle.html" }` e a página estiver no build. A página usa `createRemote()` (token de teste só no dev; na live a chave vem do QR) e manda `remote.send(nome, dados)`, que o jogo recebe em `live.on('remote')`. No sentido contrário, `live.shareRemote(dados)` (JSON até 2 KB) aparece na página em `remote.state.shared`. Nunca ponha o token no build. Contrato em `docs/EVENTS.md` > Controle remoto.
+
+## Modo Tela (opcional)
+
+Jogo para TV de sala de espera, fila ou evento, sem live: `"mode": "screen"` no `game.json`, com `remote` obrigatório (todo mundo joga pelo celular). O dono aperta Jogar no painel e o jogo abre em tela cheia numa página da Gamelo. Não há chat nem presentes fora da prévia; tela vista de longe (QR grande, sempre algo se mexendo) e estado guardado com `live.save`. Na página de controle, `remote.state.screen` é `true`. Detalhes em `docs/EVENTS.md` > Modo Tela.

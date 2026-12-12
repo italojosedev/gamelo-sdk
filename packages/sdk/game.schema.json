@@ -21,6 +21,11 @@
       ],
       "default": "9:16"
     },
+    "mode": {
+      "enum": ["live", "screen"],
+      "default": "live",
+      "description": "live (padrão): jogo de live, overlay por cima da transmissão. screen (Modo Tela): jogo numa TV ou monitor (sala de espera, fila, evento), sem live nem chat; todo mundo joga pelo controle remoto, então remote é obrigatório."
+    },
     "round": {
       "type": "object",
       "description": "Tempos da rodada em segundos: lobby → contagem → partida → resultado.",
@@ -226,5 +231,7 @@
         ]
       }
     }
-  }
+  },
+  "if": { "properties": { "mode": { "const": "screen" } }, "required": ["mode"] },
+  "then": { "required": ["remote"] }
 }

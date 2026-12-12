@@ -278,6 +278,14 @@ describe('controle remoto', () => {
     warn.mockRestore();
   });
 
+  it('createRemote: jogo do Modo Tela vem em state.screen', async () => {
+    const net = fakeFetch({ 'GET https://api.gamelo.com.br/sdk/dev-room/remote': { game: 'Blocos', streamer: 'teste', screen: true, on: true, phase: 'playing' } });
+    const t = createRemote({ token: 'lgt_abc' });
+    expect(await t.start()).toMatchObject({ screen: true, on: true });
+    t.stop();
+    net.restore();
+  });
+
   it('createRemote: sala de teste com o token de teste, e exige apelido antes de mandar', async () => {
     const r = createRemote();
     expect(r.state.mode).toBe('test');
@@ -288,7 +296,7 @@ describe('controle remoto', () => {
       'POST https://api.gamelo.com.br/sdk/dev-room/remote': { ok: true },
     });
     const t = createRemote({ token: 'lgt_abc' });
-    expect(await t.start()).toMatchObject({ mode: 'test', game: 'Corrida', phase: 'playing', on: true, shared: { k: 'g' } });
+    expect(await t.start()).toMatchObject({ mode: 'test', game: 'Corrida', phase: 'playing', on: true, screen: false, shared: { k: 'g' } });
     await t.join('ana');
     await t.send('pular', { x: 1 });
     expect(net.calls.at(-1)).toMatchObject({ method: 'POST', auth: 'Bearer lgt_abc', body: { nick: 'ana', kind: 'input', name: 'pular', data: { x: 1 } } });

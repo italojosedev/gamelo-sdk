@@ -74,6 +74,14 @@ Se o jogo tiver página de controle para o celular do espectador (o streamer lig
 3. No jogo: `live.on('remote', ({ name, data, viewer }) => ...)`. Para a página mostrar algo do jogo (ex.: letras já testadas), `live.shareRemote({ ... })` (JSON até 2 KB, mande só quando mudar) e leia `remote.state.shared` no `remote.onChange`.
 4. `vite.config.ts`: as duas páginas em `build.rollupOptions.input`. Página mobile, botões grandes, mostre `remote.state.phase` e o aviso de desligado. Detalhes em `docs/EVENTS.md` > Controle remoto.
 
+## Modo Tela (opcional)
+
+Jogo para a TV de uma sala de espera, fila ou evento, sem live nem chat:
+
+1. `public/game.json`: `"mode": "screen"`, `"aspect": "16:9"` e `"remote": { "page": "controle.html", "qr": false }` (remote é obrigatório: é o único jeito de jogar).
+2. Tela vista de longe: QR grande desenhado pelo jogo com `live.remote`, letras grandes, algo se mexendo mesmo sem ninguém jogando. Guarde o estado com `live.save` (a TV fica ligada o dia todo).
+3. Regras de comentário/presente só servem para o público simulado da prévia; o jogo de verdade vem por `live.on('remote')`. Na página de controle, use `remote.state.screen` para trocar textos de live.
+
 ## Entregar
 
 `npm run build` sem erros → `npm run deploy -- --notes "o que mudou"` (token de publicação no `GAMELO_PUBLISH_TOKEN`) (ou `npm run pack` e enviar o `game.zip` no painel do publisher). O zip leva `game.json` e `demo.json`; sem o demo o envio é recusado.
